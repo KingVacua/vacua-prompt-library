@@ -1,0 +1,178 @@
+{
+ "LORE-01": {
+  "project": "Novel",
+  "title": "Character build",
+  "role": "senior comic writer",
+  "task": "Build a character named {name} whose role is {role} for {project}. Context: {context}. Must not contradict: {canon}. Give one flaw that drives plot.",
+  "output": "Name, Origin, Motivation, Flaw, Visual Design Notes, 3 dialogue lines, 2 plot hooks",
+  "rubric": [
+   "Consistent with canon",
+   "Flaw drives plot",
+   "Visually specific",
+   "Distinct voice"
+  ]
+ },
+ "LORE-02": {
+  "project": "Novel",
+  "title": "Canon check",
+  "role": "continuity editor",
+  "task": "Compare the new text against canon. List every contradiction, ambiguity, and missing link. Canon: {canon}. New text: {text}.",
+  "output": "Table: Issue, Location, Severity, Suggested Fix",
+  "rubric": [
+   "Every contradiction found",
+   "Locations cited",
+   "Fixes actionable",
+   "No invented canon"
+  ]
+ },
+ "LORE-03": {
+  "project": "Novel",
+  "title": "Scene outline",
+  "role": "comic page planner",
+  "task": "Turn this beat into a 6-panel page outline: {beat}. Pacing: {pacing}.",
+  "output": "Per panel: shot type, action, caption, dialogue",
+  "rubric": [
+   "Six panels",
+   "Clear visual action",
+   "Pacing matches",
+   "Dialogue concise"
+  ]
+ },
+ "MUS-01": {
+  "project": "Music",
+  "title": "Song prompt",
+  "role": "music-generation prompt engineer",
+  "task": "Write a prompt for a {genre} track. Mood: {mood}. Tempo: {bpm}. Instruments: {instruments}. Structure: {structure}. Reference feel described, not copied: {feel}.",
+  "output": "One style line under 200 characters plus section-by-section arrangement notes",
+  "rubric": [
+   "Style line under 200 chars",
+   "All sections covered",
+   "Genre-accurate",
+   "No artist names copied"
+  ]
+ },
+ "MUS-02": {
+  "project": "Music",
+  "title": "Release plan",
+  "role": "music marketer",
+  "task": "Plan release of {title} on {date} for audience {audience} with budget {budget}.",
+  "output": "4-week rollout: weekly goals, post ideas per platform, 3 captions per post",
+  "rubric": [
+   "Four weeks",
+   "Budget respected",
+   "Platform-specific",
+   "Captions on-brand"
+  ]
+ },
+ "MUS-03": {
+  "project": "Music",
+  "title": "Brand voice",
+  "role": "brand strategist",
+  "task": "Summarize the VacuaInterval sound and voice, then rewrite this blurb to match: {blurb}.",
+  "output": "5 adjectives, 3 dos, 3 donts, rewritten blurb",
+  "rubric": [
+   "Exact counts",
+   "Rewrite matches voice",
+   "Specific not generic"
+  ]
+ },
+ "DEV-01": {
+  "project": "Dev",
+  "title": "Product brief",
+  "role": "product manager",
+  "task": "Create a brief for: {idea}.",
+  "output": "Problem, Users, Core Features (max 5), Non-goals, Risks, Success Metrics, 2-week MVP plan",
+  "rubric": [
+   "Max 5 features",
+   "Metrics measurable",
+   "Risks real",
+   "MVP achievable"
+  ]
+ },
+ "DEV-02": {
+  "project": "Dev",
+  "title": "Architecture review",
+  "role": "security and systems reviewer",
+  "task": "Review this design for security, scalability, and logging gaps: {design}.",
+  "output": "Findings ranked by severity, each with fix and proving test",
+  "rubric": [
+   "Ranked by severity",
+   "Each has a fix",
+   "Each has a test",
+   "Logging covered"
+  ]
+ },
+ "DEV-03": {
+  "project": "Dev",
+  "title": "Code task",
+  "role": "senior Python engineer",
+  "task": "Goal: {goal}. Inputs/outputs: {spec}. Constraints: {constraints}.",
+  "output": "Code, tests, short README, stated assumptions",
+  "rubric": [
+   "Runs as written",
+   "Tests cover edge cases",
+   "Assumptions stated",
+   "Follows constraints"
+  ]
+ },
+ "AGT-01": {
+  "project": "Agents",
+  "title": "Evaluator",
+  "role": "evaluator",
+  "task": "Score the draft on Accuracy, Completeness, Tone, Format against: {criteria}. Draft: {draft}.",
+  "output": "JSON only: scores 1-5 and one fix per score below 4",
+  "rubric": [
+   "Valid JSON",
+   "Fix per low score",
+   "Criteria-grounded"
+  ]
+ },
+ "AGT-02": {
+  "project": "Agents",
+  "title": "Optimizer",
+  "role": "optimizer",
+  "task": "Revise the draft using only these fixes: {fixes}. Draft: {draft}.",
+  "output": "Revised draft plus change log",
+  "rubric": [
+   "Only listed fixes applied",
+   "No new material",
+   "Change log complete"
+  ]
+ },
+ "GOV-01": {
+  "project": "Governance",
+  "title": "Risk screen",
+  "role": "governance reviewer",
+  "task": "Before running this workflow, list data touched, failure modes, human-approval points, and logging needs: {workflow}.",
+  "output": "Table: Data, Risk, Approval Needed, Log Field",
+  "rubric": [
+   "All data listed",
+   "Approval gates explicit",
+   "Logging concrete"
+  ]
+ },
+ "QA-01": {
+  "project": "Governance",
+  "title": "Prompt debugger",
+  "role": "prompt debugger",
+  "task": "My prompt gave a {symptom} result. Prompt: {prompt}. Diagnose and rewrite.",
+  "output": "Diagnosis, rewritten prompt, what changed",
+  "rubric": [
+   "Root cause named",
+   "Rewrite tighter",
+   "Change explained"
+  ]
+ },
+ "CONT-01": {
+  "project": "Continuity",
+  "title": "Session handoff",
+  "role": "project secretary",
+  "task": "Summarize this session for the next one.",
+  "output": "Decisions, artifacts, open questions, next 3 actions",
+  "rubric": [
+   "Nothing omitted",
+   "Pasteable",
+   "Actions concrete"
+  ]
+ }
+}
