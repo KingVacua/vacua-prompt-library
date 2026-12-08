@@ -1,0 +1,81 @@
+name: Live run
+
+on:
+  workflow_dispatch:
+    inputs:
+      template:
+        description: Template ID, for example MUS-03
+        required: true
+        default: CONT-01
+      values:
+        description: Inputs as key=value pairs separated by a pipe
+        required: false
+        default: ''
+      provider:
+        description: anthropic or openai
+        required: true
+        default: anthropic
+      no_eval:
+        description: Skip the scoring calls
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run prompt
+        shell: bash
+        env:
+          PROPEL_API_KEY: ${{ secrets.PROPEL_API_KEY }}
+          PROPEL_MODEL: ${{ secrets.PROPEL_MODEL }}
+          PROPEL_BASE_URL: ${{ secrets.PROPEL_BASE_URL }}
+          PROPEL_PROVIDER: ${{ inputs.provider }}
+          TEMPLATE: ${{ inputs.template }}
+          VALUES: ${{ inputs.values }}
+          NO_EVAL: ${{ inputs.no_eval }}
+        run: |
+          echo 0 > live_exit.txt
+          if [ -z "$PROPEL_API_KEY" ] || [ -z "$PROPEL_MODEL" ]; then
+            echo 'Missing secret: PROPEL_API_KEY and PROPEL_MODEL must be set in repo secrets.' > live_error.txt
+            echo 1 > live_exit.txt
+            exit 0
+          fi
+          args=()
+          IFS='|' read -ra parts <<< "$VALUES"
+          for p in "${parts[@]}"; do
+            if [ -n "$p" ]; then args+=(--set "$p"); fi
+          done
+          if [ "$NO_EVAL" = "true" ]; then args+=(--no-eval); fi
+          python run_prompt.py "$TEMPLATE" "${args[@]}" > live_output.txt 2> live_error.txt || echo $? > live_exit.txt
+      - name: Post result to a Live Runs issue
+        if: always()
+        uses: actions/github-script@v7
+        env:
+          TEMPLATE: ${{ inputs.template }}
+          NO_EVAL: ${{ inputs.no_eval }}
+        with:
+          script: |
+            const fs = require('fs');
+            const NL = String.fromCharCode(10);
+            const read = (f, n) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').slice(-n) : '(none)');
+            const code = read('live_exit.txt', 10).trim();
+            const status = code === '0' ? 'SUCCESS' : 'FAILED (exit ' + code + ')';
+            const run = context.serverUrl + '/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId;
+            const body = '**' + status + '** ' + process.env.TEMPLATE + ' (skip scoring: ' + process.env.NO_EVAL + ')' + NL + run + NL + NL + 'Output:' + NL + '~~~' + NL + read('live_output.txt', 6000) + NL + '~~~' + NL + 'Run info:' + NL + '~~~' + NL + read('live_error.txt', 1500) + NL + '~~~';
+            const title = 'Live Runs';
+            const res = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', per_page: 100 });
+            let issue = res.data.find(i => i.title === title && !i.pull_request);
+            if (!issue) {
+              const created = await github.rest.issues.create({ ...context.repo, title, body: 'Automated live-run results. The newest comment is the latest run.' });
+              issue = created.data;
+            }
+            await github.rest.issues.createComment({ ...context.repo, issue_number: issue.number, body });
