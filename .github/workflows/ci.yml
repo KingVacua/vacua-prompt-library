@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
 
 jobs:
   test:
@@ -14,9 +19,30 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pytest
-      - run: pytest -q
+      - name: Run tests
+        shell: bash
+        run: pytest -q 2>&1 | tee test_output.txt
       - run: python propel.py all
       - uses: actions/upload-artifact@v4
         with:
           name: compiled-prompts
           path: compiled/
+      - name: Report status to a GitHub issue
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const NL = String.fromCharCode(10);
+            const out = fs.existsSync('test_output.txt') ? fs.readFileSync('test_output.txt', 'utf8').split(NL).slice(-40).join(NL) : 'no test output';
+            const status = '${{ job.status }}';
+            const run = context.serverUrl + '/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId;
+            const body = '**' + status.toUpperCase() + '** on ' + context.sha.slice(0, 7) + ' (' + context.eventName + ')' + NL + run + NL + NL + '~~~' + NL + out + NL + '~~~';
+            const title = 'CI Status';
+            const res = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', per_page: 100 });
+            let issue = res.data.find(i => i.title === title && !i.pull_request);
+            if (!issue) {
+              const created = await github.rest.issues.create({ ...context.repo, title, body: 'Automated CI reports. The newest comment is the latest run.' });
+              issue = created.data;
+            }
+            await github.rest.issues.createComment({ ...context.repo, issue_number: issue.number, body });
