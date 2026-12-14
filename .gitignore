@@ -1,0 +1,5 @@
+# Generated output from propel.py and run_prompt.py
+compiled/
+propel_log.jsonl
+__pycache__/
+*.pyc
