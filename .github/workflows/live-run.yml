@@ -1,3 +1,6 @@
+# Purpose: Run a live prompt against Propel when its secrets are set.
+# State: gated
+# Gate: secrets.PROPEL_API_KEY
 name: Live run
 
 on:
