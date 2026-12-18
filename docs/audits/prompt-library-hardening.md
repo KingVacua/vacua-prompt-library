@@ -1,0 +1,20 @@
+# Prompt library hardening audit
+
+Scope: `adapter.py`, `propel.py`, `run_prompt.py`, `runner.py`, and `vacua_prompt_library.json` in `KingVacua/vacua-prompt-library`.
+
+Tests use fake transports only. No real network call and no paid model call is made.
+
+| # | Requirement | Risk | Status | Evidence |
+|---|---|---|---|---|
+| 1 | Catalog and prompt files | Missing, empty, zero-byte, corrupt, wrong-shape, or oversized JSON; non-map entries; missing or wrong-type fields; duplicate or empty ids; bad ids (slash, `..`, control, unicode, over 128 chars); unknown fields; a bad file changed on disk. | Fixed | `propel.load_library` checks size, UTF-8, JSON shape, duplicate keys, ids, required fields, field types, rubric shape, and unknown fields. `propel.py` prints one `Error:` line and exits 1. `tests/test_hardening.py` covers each case, checks one-line messages name the file or id, and checks the bad catalog and existing `compiled/` files stay byte-identical. |
+| 2 | Arguments | Unknown flag, missing value, or unknown prompt id prints a usage dump, exits 2, or runs a model call. | Fixed | `run_prompt.py` uses a parser that raises a plain error instead of printing usage; `propel.py` has an explicit CLI `main`. Unknown flags, missing values, malformed `--set`, and unknown or invalid ids print one `Error:` line and exit 1. A sole `--help` prints usage. Tests prove `adapter.make_model_fn` is not called on bad input. |
+| 3 | Command building | A prompt or variable with spaces, quotes, semicolons, `$`, backticks, or newlines reaches a shell unquoted. | Not applicable (checked) | These modules build no shell command: no `subprocess`, `shell=True`, `os.system`, or `os.popen`. `adapter.py` sends a JSON payload through `urllib.request`. Tests prove a hostile value stays one literal string in the compiled prompt, in the request payload, and in the CLI `--set` value; placeholder-like text in a value is not expanded. |
+| 4 | Secrets | An env token, API key, or auth header appears in output, logs, error lines, or test failure text. | Fixed | `adapter.make_model_fn` wraps transport errors without the secret or headers. `run_prompt.py` redacts the env key and auth headers from error lines. Log entries contain only `id`, `scores`, and `iterations`. Tests use a fake transport that raises an error containing the header and check stdout, stderr, and log bytes contain no secret. |
+| 5 | Failure paths | A transport that raises, returns a non-map, empty reply, timeout, or huge reply writes a partial log; output depends on a clock; files are written outside the output path. | Fixed | `adapter.py` rejects non-map, invalid, empty, oversized, and failed transport replies with one plain `ValueError`; `_post` reads a bounded response. `runner.py` validates model and evaluator output and writes the log only after success. The log timestamp was removed, so repeated runs are byte-identical. `compile_all` validates first and writes atomically; tests check failure leaves logs untouched or absent, repeated runs match, and only the given log path or `compiled/` is written. |
+| 6 | Public API and existing tests | Existing public functions, return shapes, or tests break. | Pass | Public names and arguments are kept (`propel.LIB` still exposes the validated catalog; `make_model_fn` still accepts `post`; `runner.run` and `compile_*` return the same shapes). The 15 existing tests and 91 new hardening tests pass with no check weakened. `README.md` documents the new error, validation, and deterministic-log behavior. |
+
+## Notes
+
+- The catalog has no numeric fields. Numeric-string rejection applies to adapter arguments such as `max_tokens`, which is tested.
+- `propel.compile_all` is the only code path that writes compiled prompt files; it is an explicit output action and is tested to write only `compiled/` and not to touch a bad catalog or old compiled files on failure.
+- Verification commands: `/tmp/vpl-venv/bin/python -m pytest -q` (106 passed), `bash hooks/pre-push-audit.sh --check` (push allowed).
