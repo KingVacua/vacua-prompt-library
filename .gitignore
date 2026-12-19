@@ -3,3 +3,9 @@ compiled/
 propel_log.jsonl
 __pycache__/
 *.pyc
+# Workflow outputs
+.pytest_cache/
+test_output.txt
+live_exit.txt
+live_error.txt
+live_output.txt
